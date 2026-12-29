@@ -10,7 +10,7 @@ from .const import DOMAIN
 ROBOT_INTEGRATION = "roborock"
 ECOVACS_INTEGRATION = "ecovacs"
 ECOVACS_MAP_INTEGRATION = "ecovacs_map_data"
-_STOPPED = "Sextant or Sextant Vacuums stopped meanwhile; try again when both run"
+_STOPPED = "Sextant or Sextant: Vacuums stopped meanwhile; try again when both run"
 
 
 def _robot_vacuums(hass):

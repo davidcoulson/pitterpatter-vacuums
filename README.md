@@ -1,4 +1,4 @@
-# Sextant Vacuums
+# Sextant: Vacuums
 
 Shows your robot vacuums on the plan of
 [Sextant](https://github.com/davidcoulson/sextant), which shows where people,
@@ -9,7 +9,7 @@ A vacuum is placed from its own map, so it needs no tag and no Bluetooth.
 ## What it needs
 
 - Sextant 2026.12.28.2 or later, installed and set up. If it is missing or too
-  old, Sextant Vacuums waits and Repairs says what to do.
+  old, Sextant: Vacuums waits and Repairs says what to do.
 - Home Assistant 2026.10.0 or later.
 - A Roborock with the Roborock integration, or an Ecovacs with the Ecovacs
   integration and Ecovacs Map Data. Sextant's page on
@@ -22,7 +22,7 @@ A vacuum is placed from its own map, so it needs no tag and no Bluetooth.
    `https://github.com/davidcoulson/sextant-vacuums` as a custom
    repository of the type Integration, and download it.
 2. Restart Home Assistant.
-3. Under Settings > Devices & services, add **Sextant Vacuums**. There is
+3. Under Settings > Devices & services, add **Sextant: Vacuums**. There is
    nothing to fill in.
 4. Refresh the browser.
 
@@ -42,7 +42,7 @@ Tuning page.
 
 ## Load an update without a restart
 
-An update comes out after a Sextant release that changed Sextant Vacuums, and
+An update comes out after a Sextant release that changed Sextant: Vacuums, and
 has that release's version number.
 
 After downloading an update, run this action (admins only), then refresh the
@@ -64,14 +64,14 @@ vacuums stay lined up, and their sensors stay.
 
 To remove it:
 
-1. Under Settings > Devices & services, delete the **Sextant Vacuums** entry.
+1. Under Settings > Devices & services, delete the **Sextant: Vacuums** entry.
    Sextant then places the vacuums by itself again, as before the add-on. A
    later Sextant release will take its own part out; from then on, removing
    this add-on ends the placing of vacuums.
 2. Only then remove the download in the Marketplace, and restart Home Assistant.
 
 If it fails to start, or its files were deleted while its entry is still there,
-Sextant says "Sextant Vacuums is not running" in Repairs. The repair clears
+Sextant says "Sextant: Vacuums is not running" in Repairs. The repair clears
 itself when it runs again.
 
 ## Problems and source

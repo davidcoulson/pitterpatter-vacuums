@@ -1,4 +1,4 @@
-"""Sextant Vacuums, an add-on to Sextant.
+"""Sextant: Vacuums, an add-on to Sextant.
 
 It imports nothing from Sextant: it asks the object in hass.data["sextant"]["api"], fetched anew each time,
 so a reload of Sextant's code never leaves it holding the old one.
@@ -89,7 +89,7 @@ def _stop(hass) -> None:
         except asyncio.CancelledError as err:
             cancelled = err
         except Exception:
-            _LOGGER.exception("Could not stop all of Sextant Vacuums")
+            _LOGGER.exception("Could not stop all of Sextant: Vacuums")
     if cancelled is not None:
         raise cancelled
 

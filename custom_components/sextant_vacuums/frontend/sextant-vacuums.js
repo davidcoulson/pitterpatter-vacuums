@@ -9,7 +9,7 @@ function register(kind, mine) {
     const at = list.findIndex((r) => r?.id === mine.id);
     at < 0 ? list.push(mine) : (list[at] = mine);
     window.dispatchEvent(new Event("sextant-addons"));
-  } catch (err) { console.warn(`Sextant Vacuums: could not add to ${kind}`, err); }
+  } catch (err) { console.warn(`Sextant: Vacuums: could not add to ${kind}`, err); }
 }
 
 // The dock's answer has no ui to format with.
