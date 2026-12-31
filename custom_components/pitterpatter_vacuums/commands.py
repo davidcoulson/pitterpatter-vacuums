@@ -1,4 +1,4 @@
-"""Sextant's robot commands, answered here. It has checked the caller (admins only) and the fields; a ValueError is a refusal."""
+"""PitterPatter's robot commands, answered here. It has checked the caller (admins only) and the fields; a ValueError is a refusal."""
 import math
 import time
 
@@ -10,7 +10,7 @@ from .const import DOMAIN
 ROBOT_INTEGRATION = "roborock"
 ECOVACS_INTEGRATION = "ecovacs"
 ECOVACS_MAP_INTEGRATION = "ecovacs_map_data"
-_STOPPED = "Sextant or Sextant: Vacuums stopped meanwhile; try again when both run"
+_STOPPED = "PitterPatter or PitterPatter: Vacuums stopped meanwhile; try again when both run"
 
 
 def _robot_vacuums(hass):
@@ -236,6 +236,6 @@ async def _remove(hass, msg):
 
 
 COMMANDS = {
-    "sextant/robot/list": _list, "sextant/robot/align": _align,
-    "sextant/robot/dock": _dock, "sextant/robot/remove": _remove,
+    "pitterpatter/robot/list": _list, "pitterpatter/robot/align": _align,
+    "pitterpatter/robot/dock": _dock, "pitterpatter/robot/remove": _remove,
 }

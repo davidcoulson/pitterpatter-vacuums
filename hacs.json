@@ -1,6 +1,6 @@
 {
-  "name": "Sextant: Vacuums",
+  "name": "PitterPatter: Vacuums",
   "zip_release": true,
-  "filename": "sextant_vacuums.zip",
+  "filename": "pitterpatter_vacuums.zip",
   "homeassistant": "2026.10.0"
 }

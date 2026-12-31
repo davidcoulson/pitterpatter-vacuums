@@ -2,7 +2,7 @@
 
 A Roborock knows exactly where it is on its own map - millimetres from an
 origin near where it first mapped, in a frame of its own choosing - and names
-the rooms of that map. Sextant's floor plan is in pixels, drawn off a
+the rooms of that map. PitterPatter's floor plan is in pixels, drawn off a
 drawing. The two share the rooms. So each room both maps name gives one pair
 of points (the centre of the room's bounding box on each), the dock the user
 marks gives one more, and a rotation, translation and mirror fitted to the
@@ -25,7 +25,7 @@ DOCK_WEIGHT = 3.0
 # A matched room whose centre lands this far from its counterpart after the
 # fit (and further than OUTLIER_MEDIAN_X times the median) is two maps
 # disagreeing about a room - Roborock's Foyer is the hall by the front door,
-# Sextant's is the whole open ground floor - and is dropped before refitting.
+# PitterPatter's is the whole open ground floor - and is dropped before refitting.
 OUTLIER_M = 1.5
 OUTLIER_MEDIAN_X = 2.5
 MIN_PAIRS = 2

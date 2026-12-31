@@ -1,6 +1,6 @@
-"""The robot vacuums: asking each where it is, and handing that to Sextant to publish.
+"""The robot vacuums: asking each where it is, and handing that to PitterPatter to publish.
 
-Sextant is reached through core(hass), at the moment of use: a reload of its code makes another one."""
+PitterPatter is reached through core(hass), at the moment of use: a reload of its code makes another one."""
 import asyncio
 import logging
 import math
@@ -17,7 +17,7 @@ from .const import DOMAIN
 _LOGGER = logging.getLogger(__name__)
 
 
-# The settings, as Sextant's register_tuning takes them.
+# The settings, as PitterPatter's register_tuning takes them.
 TUNING = [("Robots and mmWave", None, {
     # How often a robot vacuum that is out cleaning is asked where it is
     # (robots.py). Each ask makes the Roborock integration fetch and parse the
@@ -57,7 +57,7 @@ class ReadFailed(Exception):
 
 
 def _layout(hass):
-    """The robots and the floors as Sextant has them now, {} while it is away: read them, never change them.
+    """The robots and the floors as PitterPatter has them now, {} while it is away: read them, never change them.
 
     A copy is made only when the layout was saved: every state change in the house asks."""
     if (api := core(hass)) is None:
@@ -104,7 +104,7 @@ def robot_things(layout):
 
 
 def _vacuum_things(layout):
-    """Every robot's thing, and whether it is lined up with a floor (Sextant's things hook)."""
+    """Every robot's thing, and whether it is lined up with a floor (PitterPatter's things hook)."""
     lined_up = set(robot_things(layout))
     return {thing: thing in lined_up for thing in map(robot_thing, _robots(layout))}
 
@@ -147,7 +147,7 @@ async def _robot_cycle(hass, layout):
             await _robot_pass(hass, layout, vac, cfg, now)
         except Exception:  # noqa: BLE001 - one robot must not stop the others
             if core(hass) is None:
-                return   # Sextant went away meanwhile: the timer places them when it is back
+                return   # PitterPatter went away meanwhile: the timer places them when it is back
             if vac not in _robot_failed:
                 _robot_failed.add(vac)
                 _LOGGER.warning("Robot %s: not placed", vac, exc_info=True)
@@ -179,7 +179,7 @@ async def _robot_pass(hass, layout, vac, cfg, now):
             return  # unavailable or unknown: publish nothing, and it goes quiet
         if not rs["inflight"] and now - rs["last_poll"] >= core(hass).tuning("robot_poll_secs"):
             rs["inflight"], rs["last_poll"] = True, now
-            rs["task"] = hass.async_create_background_task(_robot_poll(hass, vac), f"sextant robot poll {vac}")
+            rs["task"] = hass.async_create_background_task(_robot_poll(hass, vac), f"pitterpatter robot poll {vac}")
         # A fix older than the position timeout is not published again as fresh.
         if rs["map"] is not None and rs["at"] is not None and now - rs["at"] <= core(hass).robot_timeout():
             await _publish_robot(hass, vac, cfg, rs["map"], rs["at"], vac_state)
@@ -259,7 +259,7 @@ async def _ecovacs_robot_cycle(hass, layout, vac, cfg):
             rs.update(poll_map_id=map_id, poll_rotation=rotation)
             rs["task"] = hass.async_create_background_task(
                 _ecovacs_robot_poll(hass, vac, map_id, rotation, rs.get("epoch", 0)),
-                f"sextant Ecovacs position poll {vac}",
+                f"pitterpatter Ecovacs position poll {vac}",
             )
         if (rs.get("map") is None or rs.get("map_id") != map_id
                 or rs.get("map_rotation") != rotation):
@@ -326,7 +326,7 @@ async def _ecovacs_source_changed(hass, event):
         try:
             await core(hass).tap("pushes", "ecovacs", _ecovacs_entity_changed)(hass, entity_id)
         except Exception:
-            if core(hass) is not None:   # Sextant went away meanwhile, to be reloaded: the timer places it later
+            if core(hass) is not None:   # PitterPatter went away meanwhile, to be reloaded: the timer places it later
                 raise
         finally:
             _robot_changes.discard(task)
@@ -505,7 +505,7 @@ def _record_robot_path(hass, vac, path, at):
     rs = _robot_state.setdefault(vac, _new_robot_state())
     if not path:
         return
-    # A bad point becomes a break, or Sextant refuses the batch and it is offered again at every read.
+    # A bad point becomes a break, or PitterPatter refuses the batch and it is offered again at every read.
     path = [p if p is None or all(map(math.isfinite, p)) else None for p in path]
     layout = _layout(hass)
     cfg = (layout.get("robots") or {}).get(vac) or {}
@@ -555,7 +555,7 @@ def _record_robot_path(hass, vac, path, at):
                 thinned.append(item)
             seen += 1
         fresh = thinned
-        # Sextant spreads them over the time since that read, and names the room and the spot of each as a
+        # PitterPatter spreads them over the time since that read, and names the room and the spot of each as a
         # placement does. A new task is not a continuation: the line is not joined to the previous task's.
         try:
             core(hass).record_path(DOMAIN, robot_thing(vac), floor,
@@ -598,7 +598,7 @@ async def _robot_poll(hass, vac):
         pos, error = await core(hass).tap(
             "reads", "service.roborock.get_vacuum_current_position", _roborock_position, default=(None, None))(hass, vac)
         if core(hass) is None:
-            return  # Sextant is being reloaded: which map this is of cannot be asked, so it is not kept
+            return  # PitterPatter is being reloaded: which map this is of cannot be asked, so it is not kept
         if error is not None:
             raise ReadFailed(error)
         if (isinstance(pos, dict) and isinstance(pos.get("x"), (int, float)) and isinstance(pos.get("y"), (int, float))
@@ -667,7 +667,7 @@ def start(hass):
     from homeassistant.helpers.event import async_track_time_interval  # noqa: PLC0415
 
     async def _robot_tick(_now):
-        if _robot_tick_busy or core(hass) is None:   # Sextant is being reloaded: the next pass finds it
+        if _robot_tick_busy or core(hass) is None:   # PitterPatter is being reloaded: the next pass finds it
             return
         _robot_tick_busy.append(asyncio.current_task())
         try:

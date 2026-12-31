@@ -1,11 +1,11 @@
-"""Ecovacs Map Data sensor geometry, in the coordinate frame Sextant aligns."""
+"""Ecovacs Map Data sensor geometry, in the coordinate frame PitterPatter aligns."""
 
 import math
 from collections.abc import Mapping
 
 from . import robots
 
-# Keep raw map units for Sextant's millimetre-based fit; deebot-client applies
+# Keep raw map units for PitterPatter's millimetre-based fit; deebot-client applies
 # the same rotations before dividing by 50 for SVG display.
 ROTATIONS = {
     0: lambda x, y: (x, -y),
@@ -125,7 +125,7 @@ def saved_overrides(cfg):
 
 
 def alignment(data, floor, dock_plan=None, room_overrides=None, saved_overrides=None):
-    """Fit the active Ecovacs map using Sextant's existing room-and-dock fit."""
+    """Fit the active Ecovacs map using PitterPatter's existing room-and-dock fit."""
     if not data:
         return None
     matches = robots.match_rooms(data["rooms"], floor, room_overrides)

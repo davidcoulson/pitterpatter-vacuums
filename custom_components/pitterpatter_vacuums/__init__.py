@@ -1,7 +1,7 @@
-"""Sextant: Vacuums, an add-on to Sextant.
+"""PitterPatter: Vacuums, an add-on to PitterPatter.
 
-It imports nothing from Sextant: it asks the object in hass.data["sextant"]["api"], fetched anew each time,
-so a reload of Sextant's code never leaves it holding the old one.
+It imports nothing from PitterPatter: it asks the object in hass.data["pitterpatter"]["api"], fetched anew each time,
+so a reload of PitterPatter's code never leaves it holding the old one.
 """
 import asyncio
 import json
@@ -15,7 +15,7 @@ from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.dispatcher import async_dispatcher_connect
 
 from . import requires, resources
-from .const import DOMAIN, INTERFACES, MIN_SEXTANT, PARENT, PARENT_NAME, PARENT_URL
+from .const import DOMAIN, INTERFACES, MIN_PITTERPATTER, PARENT, PARENT_NAME, PARENT_URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ _HALFWAY = (ConfigEntryState.SETUP_IN_PROGRESS, ConfigEntryState.UNLOAD_IN_PROGR
 
 
 def core(hass):
-    """Sextant's interface while it is set up, else None."""
+    """PitterPatter's interface while it is set up, else None."""
     return (hass.data.get(PARENT) or {}).get("api")
 
 
@@ -38,26 +38,26 @@ def _parent_entries(hass) -> list:
 
 
 async def check_parent(hass) -> bool:
-    """Whether a Sextant this add-on can use is running; when not, Repairs says what to do about it."""
+    """Whether a PitterPatter this add-on can use is running; when not, Repairs says what to do about it."""
     # Read first, so nothing changes between the verdict and what the caller does with it.
     on_disk = await hass.async_add_executor_job(
         requires.read_manifest_version, hass.config.path(f"custom_components/{PARENT}/manifest.json"))
     entries, api = _parent_entries(hass), core(hass)
     if not entries:
         state = "missing"
-    # By its state, not the flag "sextant_reloading": that is still set when hot_reload fires.
+    # By its state, not the flag "pitterpatter_reloading": that is still set when hot_reload fires.
     elif not any(entry.state is ConfigEntryState.LOADED for entry in entries):
         return False   # starting, or failed, which Home Assistant shows itself: the notice stays as it is
     elif api is not None and api.interface > max(INTERFACES):
         state = "too_new"
-    elif api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_SEXTANT) != "ok":
+    elif api is None or api.interface not in INTERFACES or requires.verdict(True, api.release, MIN_PITTERPATTER) != "ok":
         have = requires.parse_version(on_disk)
         # The update is there but the old code still runs: updating again would not help.
-        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_SEXTANT) else "too_old"
+        state = "not_loaded" if have is not None and have >= requires.parse_version(MIN_PITTERPATTER) else "too_old"
     else:
         state = "ok"
     return requires.report(hass, domain=DOMAIN, needs=PARENT, name=PARENT_NAME, url=PARENT_URL, state=state,
-                           installed=on_disk if api is None else api.release, minimum=MIN_SEXTANT)
+                           installed=on_disk if api is None else api.release, minimum=MIN_PITTERPATTER)
 
 
 def _clear_marketplace_restart(hass) -> None:
@@ -70,7 +70,7 @@ def _clear_marketplace_restart(hass) -> None:
 
 
 def _start(hass, api) -> None:
-    """Take the vacuums over from Sextant: its hook, setting and commands, and the loop that places them."""
+    """Take the vacuums over from PitterPatter: its hook, setting and commands, and the loop that places them."""
     # Kept one by one, as they are made: one the core refuses leaves the earlier ones to take back.
     running = hass.data[DOMAIN] = []
     running.append(api.register_hook(DOMAIN, "things", vacuums._vacuum_things))
@@ -89,15 +89,16 @@ def _stop(hass) -> None:
         except asyncio.CancelledError as err:
             cancelled = err
         except Exception:
-            _LOGGER.exception("Could not stop all of Sextant: Vacuums")
+            _LOGGER.exception("Could not stop all of PitterPatter: Vacuums")
     if cancelled is not None:
         raise cancelled
 
 
 async def async_setup_entry(hass, entry) -> bool:
-    """Set up, or wait for Sextant: Home Assistant tries again by itself."""
+    """Set up, or wait for PitterPatter: Home Assistant tries again by itself."""
     if not await check_parent(hass):
-        raise ConfigEntryNotReady("Waiting for a Sextant that this version can use; if Sextant is running, see Repairs")
+        raise ConfigEntryNotReady("Waiting for a PitterPatter that this version can use; if PitterPatter is running, see Repairs")
+    await hass.data["pitterpatter"]["api"].take_over(DOMAIN, entry)   # an install from before the rename: its entry's devices and entities
     _clear_marketplace_restart(hass)
 
     async def _check_again() -> None:
@@ -108,7 +109,7 @@ async def async_setup_entry(hass, entry) -> bool:
     @callback
     def _on_entry_change(change, changed) -> None:
         """Any integration's config entry was added, removed or changed state."""
-        # An ordinary reload of Sextant passes through these states; a disabled one stays there.
+        # An ordinary reload of PitterPatter passes through these states; a disabled one stays there.
         if changed.domain == PARENT and (change is not ConfigEntryChange.UPDATED or changed.disabled_by
                                          or changed.state not in (ConfigEntryState.NOT_LOADED, *_HALFWAY)):
             entry.async_create_background_task(hass, _check_again(), f"{DOMAIN} check {PARENT}")
@@ -120,11 +121,11 @@ async def async_setup_entry(hass, entry) -> bool:
 
     entry.async_on_unload(async_dispatcher_connect(hass, SIGNAL_CONFIG_ENTRY_CHANGED, _on_entry_change))
     entry.async_on_unload(hass.bus.async_listen("hot_reload", _on_hot_reload))
-    # After the listeners, so a change of Sextant while this waits is not missed.
+    # After the listeners, so a change of PitterPatter while this waits is not missed.
     await resources.async_load(hass, entry, _CODE_VERSION)
     api = core(hass)
     if api is None or api.interface not in INTERFACES:   # gone, or another one, while this waited
-        raise ConfigEntryNotReady("Waiting for Sextant")
+        raise ConfigEntryNotReady("Waiting for PitterPatter")
     try:
         _start(hass, api)
     except Exception:   # a failed setup is never unloaded, so nothing may be left
@@ -142,7 +143,7 @@ async def async_unload_entry(hass, entry) -> bool:
 
 
 async def async_remove_entry(hass, entry) -> None:
-    """Drop its notice, which one removed while it waited would leave until a restart. The vacuums' sensors were Sextant's
+    """Drop its notice, which one removed while it waited would leave until a restart. The vacuums' sensors were PitterPatter's
     all along, and it places them again once this entry is gone."""
     ir.async_delete_issue(hass, DOMAIN, f"needs_{PARENT}")
     _stop(hass)   # Home Assistant removes the entry whatever its unload said

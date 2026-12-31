@@ -1,15 +1,15 @@
-// The robot vacuums in Sextant's panel: the Robot vacuums section of its Things page, and a vacuum's details and dock in Live.
-// Loaded by Home Assistant on every page, so it only registers; each registration takes the place of Sextant's own of its id.
+// The robot vacuums in PitterPatter's panel: the Robot vacuums section of its Things page, and a vacuum's details and dock in Live.
+// Loaded by Home Assistant on every page, so it only registers; each registration takes the place of PitterPatter's own of its id.
 
 /** Put a registration in one of the panel's lists, or in place of the one with its id (an older version of this module). */
 function register(kind, mine) {
   try {
-    const list = ((globalThis.sextantAddons ||= { interface: 1, pictures: [], tabs: [] })[kind] ||= []);
+    const list = ((globalThis.pitterpatterAddons ||= { interface: 1, pictures: [], tabs: [] })[kind] ||= []);
     if (!Array.isArray(list)) return;
     const at = list.findIndex((r) => r?.id === mine.id);
     at < 0 ? list.push(mine) : (list[at] = mine);
-    window.dispatchEvent(new Event("sextant-addons"));
-  } catch (err) { console.warn(`Sextant: Vacuums: could not add to ${kind}`, err); }
+    window.dispatchEvent(new Event("pitterpatter-addons"));
+  } catch (err) { console.warn(`PitterPatter: Vacuums: could not add to ${kind}`, err); }
 }
 
 // The dock's answer has no ui to format with.
@@ -37,7 +37,7 @@ register("ownPlaces", {
     place: `Mark ${name}'s dock here`,
   }),
   mark: async ({ thing, floor, x, y, call }) => {
-    const r = await call({ type: "sextant/robot/dock", vacuum: thing.robot, floor, x, y });
+    const r = await call({ type: "pitterpatter/robot/dock", vacuum: thing.robot, floor, x, y });
     if (!r) return null;
     return r.fit ? `Dock marked: ${r.fit.pairs.length} points agree to ${fmtNum(r.fit.rms_m, 2)} m` : "Dock marked";
   },
@@ -50,14 +50,14 @@ function create({ lit: { html, nothing }, ui, host }) {
   const setBusy = (v) => { busy_ = v; host.busy(v); };
 
   const load = async () => {
-    robots = await ui.callWS(host, host.hass, { type: "sextant/robot/list" });
+    robots = await ui.callWS(host, host.hass, { type: "pitterpatter/robot/list" });
     host.refresh();
   };
 
   async function alignRobot(vacuum, floor, mapEntity, roomOverrides, mapId) {
     setBusy(`robot:${vacuum}`);
     const r = await ui.callWS(host, host.hass, {
-      type: "sextant/robot/align", vacuum, floor,
+      type: "pitterpatter/robot/align", vacuum, floor,
       ...(mapEntity ? { map_entity: mapEntity } : {}),
       ...(roomOverrides ? { room_overrides: roomOverrides, map_id: mapId } : {}),
     });
@@ -72,7 +72,7 @@ function create({ lit: { html, nothing }, ui, host }) {
 
   async function removeRobot(vacuum, name) {
     if (!(await ui.confirmAsync(`Stop placing ${name} on the plan?`, { ok: "Stop placing", danger: true }))) return;
-    const r = await ui.callWS(host, host.hass, { type: "sextant/robot/remove", vacuum });
+    const r = await ui.callWS(host, host.hass, { type: "pitterpatter/robot/remove", vacuum });
     if (r) { load(); host.layoutChanged(); }
   }
 
