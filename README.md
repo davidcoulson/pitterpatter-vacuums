@@ -104,7 +104,7 @@ or reports a different map, PitterPatter keeps the last good position.
 
 ## Settings
 
-In PitterPatter's **Settings**, switch on **Expert**, then open **Expert tools → Tuning → Robots and mmWave**:
+In PitterPatter's **Settings**, open **Tuning → Robots and mmWave**:
 
 | Setting | Default | What it does |
 |---|---|---|
